@@ -152,6 +152,18 @@ const bundledOutputTemplates = fs.existsSync(outputTemplatesDir)
       }))
   : [];
 
+const promptTemplatesDir = path.join(frontendRoot, 'templates', 'prompts');
+const bundledPromptTemplates = fs.existsSync(promptTemplatesDir)
+  ? fs
+      .readdirSync(promptTemplatesDir)
+      .filter((name) => name.endsWith('.md'))
+      .sort()
+      .map((filename) => ({
+        filename,
+        content: fs.readFileSync(path.join(promptTemplatesDir, filename), 'utf-8'),
+      }))
+  : [];
+
 const outDir = path.join(frontendRoot, 'src', 'data');
 fs.mkdirSync(outDir, { recursive: true });
 const outFile = path.join(outDir, 'bundledAssets.ts');
@@ -175,9 +187,11 @@ export const BUNDLED_TEMPLATES = ${JSON.stringify(bundledTemplates, null, 2)} as
 export const BUNDLED_CONTEXT_TEMPLATES: BundledTemplateFile[] = ${JSON.stringify(bundledContextTemplates, null, 2)};
 
 export const BUNDLED_OUTPUT_TEMPLATES: BundledTemplateFile[] = ${JSON.stringify(bundledOutputTemplates, null, 2)};
+
+export const BUNDLED_PROMPT_TEMPLATES: BundledTemplateFile[] = ${JSON.stringify(bundledPromptTemplates, null, 2)};
 `;
 
 fs.writeFileSync(outFile, tsSource, 'utf-8');
 console.log(
-  `[bundle_skills_data] Bundled ${Object.keys(bundledSkills).length} skills, ${Object.keys(bundledTemplates).length} rules, ${bundledContextTemplates.length} context templates, and ${bundledOutputTemplates.length} output templates into src/data/bundledAssets.ts`
+  `[bundle_skills_data] Bundled ${Object.keys(bundledSkills).length} skills, ${Object.keys(bundledTemplates).length} rules, ${bundledContextTemplates.length} context templates, ${bundledOutputTemplates.length} output templates, and ${bundledPromptTemplates.length} prompt templates into src/data/bundledAssets.ts`
 );

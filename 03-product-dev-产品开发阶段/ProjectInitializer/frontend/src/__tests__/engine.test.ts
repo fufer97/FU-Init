@@ -108,13 +108,28 @@ describe('V2 Pure Skeleton Engine, Dual-Mode Skills & Flat-Root ZIP', () => {
       partialOutputBundle.fileMap['02-product-design-产品设计阶段/2-template-输出模板/PRD模板-主数据.md']
     ).toBeUndefined();
 
+    // 7 prompt templates exist in 02/3-prompt with individual toggling
+    const promptTplFiles = bundle.files.filter((f) => f.path.includes('3-prompt-常用提示词/'));
+    expect(promptTplFiles).toHaveLength(7);
+    expect(
+      bundle.fileMap['02-product-design-产品设计阶段/3-prompt-常用提示词/05-并行生成多模块PRD套件.md']
+    ).toBeDefined();
+    const toggledPromptNodes = toggleTreeNodeChecked(bp['02'].nodes, '02-prm-07');
+    const partialPromptBundle = buildArtifactBundle(DEFAULT_CONFIG, {
+      ...bp,
+      '02': { ...bp['02'], nodes: toggledPromptNodes },
+    });
+    expect(
+      partialPromptBundle.fileMap['02-product-design-产品设计阶段/3-prompt-常用提示词/08-快捷查询提示词模板.md']
+    ).toBeUndefined();
+
     // No pre-baked handoffs in 03 Raw, and empty Level 2 folders have .gitkeep, NOT README.md
     expect(bundle.files.some((f) => f.path.includes('HANDOFF.md'))).toBe(false);
     expect(
-      bundle.fileMap['02-product-design-产品设计阶段/3-prompt-常用提示词/.gitkeep']
+      bundle.fileMap['02-product-design-产品设计阶段/5-prototypes-前端原型/.gitkeep']
     ).toBeDefined();
     expect(
-      bundle.fileMap['02-product-design-产品设计阶段/3-prompt-常用提示词/README.md']
+      bundle.fileMap['02-product-design-产品设计阶段/5-prototypes-前端原型/README.md']
     ).toBeUndefined();
     expect(
       bundle.fileMap['03-product-dev-产品开发阶段/Raw/.gitkeep']
@@ -225,14 +240,15 @@ describe('V2 Pure Skeleton Engine, Dual-Mode Skills & Flat-Root ZIP', () => {
     const bp = createInitialStageBlueprints();
     const expectedStage02: Record<
       'zh' | 'en' | 'bilingual',
-      { stage: string; ctx: string; tpl: string }
+      { stage: string; ctx: string; tpl: string; prm: string }
     > = {
-      zh: { stage: '02-产品设计阶段', ctx: '1-业务上下文', tpl: '2-输出模板' },
-      en: { stage: '02-product-design', ctx: '1-context', tpl: '2-template' },
+      zh: { stage: '02-产品设计阶段', ctx: '1-业务上下文', tpl: '2-输出模板', prm: '3-常用提示词' },
+      en: { stage: '02-product-design', ctx: '1-context', tpl: '2-template', prm: '3-prompt' },
       bilingual: {
         stage: '02-product-design-产品设计阶段',
         ctx: '1-context-业务上下文',
         tpl: '2-template-输出模板',
+        prm: '3-prompt-常用提示词',
       },
     };
     const expectedStage03: Record<'zh' | 'en' | 'bilingual', string> = {
@@ -247,7 +263,7 @@ describe('V2 Pure Skeleton Engine, Dual-Mode Skills & Flat-Root ZIP', () => {
         const s02 = expectedStage02[language];
         const s03 = expectedStage03[language];
 
-        // All 9 Chinese 00-08 templates & 8 output templates present regardless of language or agent
+        // All 9 Chinese 00-08 templates, 8 output templates, and 7 prompt templates present regardless of language or agent
         const ctxFiles = b.files.filter((f) => f.path.startsWith(`${s02.stage}/${s02.ctx}/`));
         expect(ctxFiles).toHaveLength(9);
         expect(b.fileMap[`${s02.stage}/${s02.ctx}/00-背景信息索引.md`]).toBeDefined();
@@ -257,6 +273,11 @@ describe('V2 Pure Skeleton Engine, Dual-Mode Skills & Flat-Root ZIP', () => {
         expect(tplFiles).toHaveLength(8);
         expect(b.fileMap[`${s02.stage}/${s02.tpl}/业务单据PRD模板.md`]).toBeDefined();
         expect(b.fileMap[`${s02.stage}/${s02.tpl}/字段清单模板.md`]).toBeDefined();
+
+        const prmFiles = b.files.filter((f) => f.path.startsWith(`${s02.stage}/${s02.prm}/`));
+        expect(prmFiles).toHaveLength(7);
+        expect(b.fileMap[`${s02.stage}/${s02.prm}/01-填充context-业务场景.md`]).toBeDefined();
+        expect(b.fileMap[`${s02.stage}/${s02.prm}/08-快捷查询提示词模板.md`]).toBeDefined();
 
         // Shared rules including coding-discipline.md present for BOTH Antigravity & Generic Agent
         expect(b.fileMap[`${s02.stage}/.agents/rules/workspace-rules.md`]).toBeDefined();

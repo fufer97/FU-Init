@@ -318,23 +318,31 @@ export const TreeWorkbenchStep: React.FC<TreeWorkbenchStepProps> = ({
       const isGitignore = node.templateKey === 'stage-gitignore';
       const isPresetTemplateFile = Boolean(
         node.templateKey?.startsWith('context-template:') ||
-          node.templateKey?.startsWith('output-template:')
+          node.templateKey?.startsWith('output-template:') ||
+          node.templateKey?.startsWith('prompt-template:')
       );
       const presetTemplateChildren = node.children.filter(
         (c) =>
           c.templateKey?.startsWith('context-template:') ||
-          c.templateKey?.startsWith('output-template:')
+          c.templateKey?.startsWith('output-template:') ||
+          c.templateKey?.startsWith('prompt-template:')
       );
       const hasPresetTemplates = node.kind === 'folder' && presetTemplateChildren.length > 0;
       const isFolderExpanded = Boolean(expandedFolderIds[node.id]);
       const toggleFolderExpanded = () =>
         setExpandedFolderIds((prev) => ({ ...prev, [node.id]: !prev[node.id] }));
-      const presetLabelUnit = node.id === '02-context' ? '份背景模板' : '份输出模板';
+      const presetLabelUnit =
+        node.id === '02-context'
+          ? '份背景模板'
+          : node.id === '02-prompt'
+          ? '份提示词'
+          : '份输出模板';
       const customFolderChildren = hasPresetTemplates
         ? node.children.filter(
             (c) =>
               !c.templateKey?.startsWith('context-template:') &&
-              !c.templateKey?.startsWith('output-template:')
+              !c.templateKey?.startsWith('output-template:') &&
+              !c.templateKey?.startsWith('prompt-template:')
           )
         : node.children;
       const checkedPresetCount = presetTemplateChildren.filter((c) => c.checked).length;

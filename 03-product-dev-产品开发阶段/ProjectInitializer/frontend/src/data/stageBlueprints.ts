@@ -191,6 +191,48 @@ const OUTPUT_TEMPLATE_NODES_META: Array<{
   },
 ];
 
+const PROMPT_TEMPLATE_NODES_META: Array<{
+  id: string;
+  filename: string;
+  description: string;
+}> = [
+  {
+    id: '02-prm-01',
+    filename: '01-填充context-业务场景.md',
+    description: '地基第 1 步：引导 AI 基于业务背景填充 06 核心业务场景与流程图',
+  },
+  {
+    id: '02-prm-02',
+    filename: '02-填充context-功能模块.md',
+    description: '地基第 2 步：从业务场景反推 04 功能模块树与模块间数据依赖',
+  },
+  {
+    id: '02-prm-03',
+    filename: '03-生成业务约束文档.md',
+    description: '地基第 3 步：收口 07 项目边界、In/Out Scope 与编号硬约束',
+  },
+  {
+    id: '02-prm-04',
+    filename: '05-并行生成多模块PRD套件.md',
+    description: '参照标杆模块，并行生成多模块 7 类分层 PRD 套件初稿',
+  },
+  {
+    id: '02-prm-05',
+    filename: '06-并行生成前端.md',
+    description: '基于定稿 PRD 套件初始化共享类型/Mock 并行生成前端原型页面',
+  },
+  {
+    id: '02-prm-06',
+    filename: '07-走查自检与归档.md',
+    description: 'PRD 粗验 7 维度关卡、前端粗验 6 维度检查与提示词归档指令',
+  },
+  {
+    id: '02-prm-07',
+    filename: '08-快捷查询提示词模板.md',
+    description: '覆盖地基验证、上下文填充、PRD、原型与走查的高频快捷指令速查',
+  },
+];
+
 export function createInitialStageBlueprints(): Record<StageId, StageBlueprint> {
   const makeGitignoreNode = (stageId: StageId): TreeNode => ({
     id: `${stageId}-gitignore`,
@@ -331,8 +373,20 @@ export function createInitialStageBlueprints(): Record<StageId, StageBlueprint> 
       nameEn: 'prompt',
       numbered: true,
       checked: true,
-      description: '存放按场景沉淀的提示词',
-      children: [],
+      description: '存放按阶段沉淀的上下文填充、PRD、原型与走查提示词',
+      children: PROMPT_TEMPLATE_NODES_META.map((item) => ({
+        id: item.id,
+        stageId: '02',
+        kind: 'file',
+        level: 3,
+        nameZh: item.filename,
+        nameEn: item.filename,
+        numbered: false,
+        checked: true,
+        locked: false,
+        description: item.description,
+        templateKey: `prompt-template:${item.filename}`,
+      })),
     },
     {
       id: '02-prd',

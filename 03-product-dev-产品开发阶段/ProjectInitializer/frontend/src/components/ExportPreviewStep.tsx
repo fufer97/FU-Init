@@ -302,8 +302,10 @@ export const ExportPreviewStep: React.FC<ExportPreviewStepProps> = ({
                         ch.checked &&
                         ch.kind === 'file' &&
                         (ch.templateKey?.startsWith('context-template:') ||
-                          ch.templateKey?.startsWith('output-template:'))
+                          ch.templateKey?.startsWith('output-template:') ||
+                          ch.templateKey?.startsWith('prompt-template:'))
                     );
+                    const presetBadgeUnit = node.id === '02-prompt' ? '份提示词' : '份模板';
                     const showOpenFolder =
                       activeSubfolders.length > 0 || checkedPresetTemplates.length > 0;
                     return (
@@ -327,7 +329,7 @@ export const ExportPreviewStep: React.FC<ExportPreviewStepProps> = ({
                           </div>
                           {checkedPresetTemplates.length > 0 && (
                             <span className="text-[11px] text-accent shrink-0">
-                              {checkedPresetTemplates.length} 份模板
+                              {checkedPresetTemplates.length} {presetBadgeUnit}
                             </span>
                           )}
                         </div>
